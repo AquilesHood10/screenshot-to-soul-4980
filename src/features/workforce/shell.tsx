@@ -6,15 +6,12 @@ import {
   ChartNoAxesCombined,
   ChevronDown,
   ShieldCheck,
-  LogIn,
-  LogOut,
   ArrowUpRight,
   Layers3,
   UserCog,
 } from "lucide-react";
 import type { ReactNode } from "react";
 import { Button } from "@/components/ui/button";
-import { supabase } from "@/integrations/supabase/client";
 export function WorkforceShell({
   children,
   demo,
@@ -99,9 +96,11 @@ export function WorkforceShell({
               <ShieldCheck size={16} />
             </span>
             <div className="min-w-0">
-              <p className="text-xs truncate">{demo ? "Workforce workspace" : email}</p>
+              <p className="text-xs truncate">
+                {demo ? "Workforce workspace" : email || "Open workspace"}
+              </p>
               <p className="text-[10px] text-shell-muted mt-1">
-                {demo ? "Fictional sample records" : "Secure management access"}
+                {demo ? "Fictional sample records" : "Open demonstration access"}
               </p>
             </div>
           </div>
@@ -121,19 +120,16 @@ export function WorkforceShell({
             </span>
             {demo ? (
               <Button asChild variant="outline" size="sm">
-                <Link to="/auth">
-                  <LogIn /> Sign in
+                <Link to="/workspace">
+                  Open workspace <ArrowUpRight size={14} />
                 </Link>
               </Button>
             ) : (
-              <Button
-                variant="ghost"
-                size="sm"
-                onClick={() => supabase.auth.signOut()}
-                title="Sign out"
-              >
-                <LogOut />
-                <span className="hidden sm:inline">Sign out</span>
+              <Button asChild variant="ghost" size="sm" title="View sample demo">
+                <Link to="/">
+                  <span className="hidden sm:inline">Sample view</span>
+                  <ArrowUpRight size={14} />
+                </Link>
               </Button>
             )}
           </div>
@@ -177,7 +173,7 @@ export function DemoNotice() {
       <span className="flex items-center gap-1.5">
         <ShieldCheck size={13} /> Sample workspace · Fictional employee records
       </span>
-      <Link to="/auth" className="flex items-center gap-1 text-primary shrink-0">
+      <Link to="/workspace" className="flex items-center gap-1 text-primary shrink-0">
         Open your workspace <ArrowUpRight size={12} />
       </Link>
     </div>
