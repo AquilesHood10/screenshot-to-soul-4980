@@ -1,4 +1,5 @@
 <!-- LOVABLE:BEGIN -->
+
 > [!IMPORTANT]
 > This project is connected to [Lovable](https://lovable.dev). Avoid rewriting
 > published git history — force pushing, or rebasing/amending/squashing commits
@@ -27,9 +28,13 @@ use the editor.
   `LOVABLE_API_KEY`. When Lovable does not provide one, users can bring their
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
+
 <!-- LOVABLE:END -->
 
 ## Workforce application
+
 - Keep the public sample workspace strictly fictional and read-only; all persistent employee operations live under the authenticated workspace and are protected by database roles. This prevents employee data exposure.
 - Query paginated employee records and security-invoker summary views through authenticated server functions; use Query loaders and cache invalidation for saved edits. This keeps large workforces efficient and summaries consistent.
 - Preserve employee changes through an immutable audit trigger rather than deletion or parallel employee tables. This retains transfer history without duplicated sources of truth.
+
+- Bootstrap the owner role only through the verified-email Auth lifecycle trigger; never derive roles from editable user metadata or grant all new accounts access. This protects initial administrator setup.

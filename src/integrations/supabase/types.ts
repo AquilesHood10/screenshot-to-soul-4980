@@ -196,8 +196,6 @@ export type Database = {
         }
         Returns: boolean
       }
-      show_limit: { Args: Record<PropertyKey, never>; Returns: number }
-      show_trgm: { Args: { "": string }; Returns: string[] }
     }
     Enums: {
       app_role: "admin" | "manager" | "viewer"

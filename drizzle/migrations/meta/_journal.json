@@ -8,6 +8,20 @@
       "when": 1796315824122,
       "tag": "0000_workforce_foundation",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1796316213660,
+      "tag": "0001_harden_workforce_trigger_access",
+      "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1796316314174,
+      "tag": "0002_verified_initial_administrator",
+      "breakpoints": true
     }
   ]
 }

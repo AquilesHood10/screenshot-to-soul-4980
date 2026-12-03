@@ -1,0 +1,5 @@
+CREATE FUNCTION public.assign_initial_administrator() RETURNS trigger LANGUAGE plpgsql SECURITY DEFINER SET search_path=public AS $$ BEGIN IF lower(NEW.email)='aquiles.hood@hitachienergy.com' AND NEW.email_confirmed_at IS NOT NULL THEN INSERT INTO public.user_roles(user_id,role) VALUES(NEW.id,'admin') ON CONFLICT(user_id,role) DO NOTHING; END IF; RETURN NEW; END $$;
+REVOKE EXECUTE ON FUNCTION public.assign_initial_administrator() FROM PUBLIC,anon,authenticated;
+GRANT EXECUTE ON FUNCTION public.assign_initial_administrator() TO service_role;
+CREATE TRIGGER assign_initial_administrator AFTER INSERT OR UPDATE OF email_confirmed_at ON auth.users FOR EACH ROW EXECUTE FUNCTION public.assign_initial_administrator();
+INSERT INTO public.user_roles(user_id,role) SELECT id,'admin'::public.app_role FROM auth.users WHERE lower(email)='aquiles.hood@hitachienergy.com' AND email_confirmed_at IS NOT NULL ON CONFLICT(user_id,role) DO NOTHING;
