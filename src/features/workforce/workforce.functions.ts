@@ -89,7 +89,7 @@ export const getEmployee = createServerFn({ method: "POST" })
       context.supabase.from("employees").select(employeeColumns).eq("id", id).single(),
       context.supabase
         .from("employee_history")
-        .select("*")
+        .select("id,employee_uuid,action,old_record,new_record,created_at")
         .eq("employee_uuid", id)
         .order("created_at", { ascending: false })
         .limit(50),

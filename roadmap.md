@@ -9,7 +9,8 @@
 - [ ] Activate owner account — waiting for the owner to create an account and confirm the email.
 
 ## Termination tracking
-- [ ] Add secure termination fields, HR permissions, validation, and access revocation.
-- [ ] Add termination confirmation, profile details, directory filter/date, and assignment protection.
-- [ ] Update historical totals and termination reports without changing existing employees.
-- [ ] Verify termination, permissions, preserved history, and tests.
+
+- [x] Add secure termination fields, HR permissions, validation, and access revocation.
+- [x] Add termination confirmation, profile details, directory filter/date, and assignment protection.
+- [x] Update historical totals and termination reports without changing existing employees.
+- [x] Verify termination, permissions, preserved history, and tests.

@@ -38,3 +38,6 @@ use the editor.
 - Preserve employee changes through an immutable audit trigger rather than deletion or parallel employee tables. This retains transfer history without duplicated sources of truth.
 
 - Bootstrap the owner role only through the verified-email Auth lifecycle trigger; never derive roles from editable user metadata or grant all new accounts access. This protects initial administrator setup.
+
+- Keep confidential termination fields on the existing employees table with restricted column grants and administrator/HR-only RPC access; return explicit safe projections and sanitized audit snapshots. This prevents notes and processor identities leaking through ordinary workforce queries.
+- Process terminations atomically in the database, validating dates, retaining historical rows, blocking status/shift changes, and revoking roles for matching verified accounts. This preserves records and enforces access even for existing sessions.
