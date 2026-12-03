@@ -10,26 +10,33 @@ import {
   User,
   Calendar,
   ShieldCheck,
+  UserMinus,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { WorkforceShell, DemoNotice } from "./shell";
 import { profileOptions, summaryOptions } from "./queries";
 import { EmployeeEditor } from "./editor";
-import { canEdit, initials, formatDate } from "./model";
+import { canEdit, canTerminate, initials, formatDate } from "./model";
+import { TerminationForm } from "./termination-form";
 import { Status } from "./directory";
 export function EmployeeProfile({ demo = false, id }: { demo?: boolean; id: string }) {
   const {
-    data: { employee: e, history },
+    data: { employee: e, history, termination },
   } = useSuspenseQuery(profileOptions(demo, id));
   const { data: summary } = useSuspenseQuery(summaryOptions(demo));
   const [edit, setEdit] = useState(false);
+  const [terminate, setTerminate] = useState(false);
   const info = [
     { label: "Employee ID", value: e.employee_id, icon: User },
     { label: "Department", value: e.department, icon: Building2 },
     { label: "Job title", value: e.job_title, icon: User },
     { label: "Supervisor", value: e.supervisor || "Not assigned", icon: User },
     { label: "Hire date", value: formatDate(e.hire_date), icon: Calendar },
-    { label: "Shift assignment", value: e.shift_assignment, icon: Clock },
+    {
+      label: e.employment_status === "Terminated" ? "Last shift assignment" : "Shift assignment",
+      value: e.shift_assignment,
+      icon: Clock,
+    },
   ];
   return (
     <WorkforceShell demo={demo} email={summary.email}>
@@ -63,12 +70,20 @@ export function EmployeeProfile({ demo = false, id }: { demo?: boolean; id: stri
               </a>
             </div>
           </div>
-          {!demo && canEdit(summary.roles) && (
-            <Button onClick={() => setEdit(true)}>
-              <Pencil />
-              Edit employee
-            </Button>
-          )}
+          <div className="flex flex-wrap gap-2">
+            {!demo && canTerminate(summary.roles) && e.employment_status !== "Terminated" && (
+              <Button variant="destructive" onClick={() => setTerminate(true)}>
+                <UserMinus />
+                Terminate employee
+              </Button>
+            )}
+            {!demo && canEdit(summary.roles) && (
+              <Button onClick={() => setEdit(true)}>
+                <Pencil />
+                Edit employee
+              </Button>
+            )}
+          </div>
         </div>
         <div className="grid lg:grid-cols-[1.4fr_1fr] gap-10 mt-8">
           <section>
@@ -84,6 +99,57 @@ export function EmployeeProfile({ demo = false, id }: { demo?: boolean; id: stri
                 </div>
               ))}
             </div>
+            {e.employment_status === "Terminated" && (
+              <section className="mt-9 border-t border-border pt-6">
+                <h2 className="text-base font-semibold mb-5 flex items-center gap-2">
+                  <UserMinus size={16} className="text-destructive" />
+                  Termination information
+                </h2>
+                <div className="grid sm:grid-cols-2 gap-5">
+                  <div>
+                    <p className="text-xs text-muted-foreground mb-2">Termination date</p>
+                    <p className="text-sm font-medium">
+                      {e.termination_date ? formatDate(e.termination_date) : "Not recorded"}
+                    </p>
+                  </div>
+                  {termination && (
+                    <>
+                      <div>
+                        <p className="text-xs text-muted-foreground mb-2">Processed by</p>
+                        <p className="text-sm break-all">
+                          {termination.termination_processed_by_email}
+                        </p>
+                      </div>
+                      <div>
+                        <p className="text-xs text-muted-foreground mb-2">
+                          Date termination was recorded
+                        </p>
+                        <p className="text-sm">
+                          {termination.termination_recorded_at
+                            ? formatDate(termination.termination_recorded_at)
+                            : "—"}
+                        </p>
+                      </div>
+                      <div>
+                        <p className="text-xs text-muted-foreground mb-2">Termination reason</p>
+                        <p className="text-sm break-words">
+                          {termination.termination_reason || "Not provided"}
+                        </p>
+                      </div>
+                      <div className="sm:col-span-2">
+                        <p className="text-xs text-muted-foreground mb-2">Termination notes</p>
+                        <p className="text-sm whitespace-pre-wrap break-words">
+                          {termination.termination_notes || "Not provided"}
+                        </p>
+                      </div>
+                    </>
+                  )}
+                </div>
+                <p className="mt-5 text-xs text-muted-foreground">
+                  Historical records retained · New shift assignments blocked
+                </p>
+              </section>
+            )}
             <div className="mt-10 border-t border-border pt-5 text-xs text-muted-foreground space-y-2">
               <p>Created {formatDate(e.created_at)}</p>
               <p>Last updated {formatDate(e.updated_at)}</p>
@@ -133,6 +199,13 @@ export function EmployeeProfile({ demo = false, id }: { demo?: boolean; id: stri
         </div>
         {demo && <DemoNotice />}
       </main>
+      {terminate && (
+        <TerminationForm
+          employee={e}
+          processedBy={summary.email}
+          onClose={() => setTerminate(false)}
+        />
+      )}
       {edit && <EmployeeEditor open employee={e} onClose={() => setEdit(false)} />}
     </WorkforceShell>
   );

@@ -7,3 +7,9 @@
 - [x] Verify workflows, permissions, mobile layout and tests.
 - [x] Configure first administrator assignment for verified Aquiles.hood@hitachienergy.com.
 - [ ] Activate owner account — waiting for the owner to create an account and confirm the email.
+
+## Termination tracking
+- [ ] Add secure termination fields, HR permissions, validation, and access revocation.
+- [ ] Add termination confirmation, profile details, directory filter/date, and assignment protection.
+- [ ] Update historical totals and termination reports without changing existing employees.
+- [ ] Verify termination, permissions, preserved history, and tests.

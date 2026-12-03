@@ -1,6 +1,11 @@
 import { queryOptions } from "@tanstack/react-query";
 import { demoEmployees, demoSummary, filterDemo } from "./demo";
-import { listEmployees, getSummary, getEmployee } from "./workforce.functions";
+import {
+  listEmployees,
+  getSummary,
+  getEmployee,
+  getTerminationReport,
+} from "./workforce.functions";
 import type { Filters } from "./model";
 export const employeesOptions = (demo: boolean, filters: Filters) =>
   queryOptions({
@@ -21,6 +26,14 @@ export const profileOptions = (demo: boolean, id: string) =>
       if (!demo) return getEmployee({ data: id });
       const employee = demoEmployees.find((e) => e.id === id);
       if (!employee) throw new Error("Employee not found");
-      return { employee, history: [] };
+      return { employee, history: [], termination: null };
     },
+  });
+
+export const terminationReportOptions = (demo: boolean) =>
+  queryOptions({
+    queryKey: ["termination-report", demo],
+    queryFn: () =>
+      demo ? Promise.resolve({ months: [], departments: [] }) : getTerminationReport(),
+    staleTime: 30_000,
   });

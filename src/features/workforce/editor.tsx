@@ -1,3 +1,4 @@
+import { useServerFn } from "@tanstack/react-start";
 import { useState, type FormEvent } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
@@ -16,9 +17,11 @@ export function EmployeeEditor({
   employee?: Employee;
 }) {
   const queryClient = useQueryClient();
+  const save = useServerFn(saveEmployee);
+  const terminated = employee?.employment_status === "Terminated";
   const [error, setError] = useState("");
   const mutation = useMutation({
-    mutationFn: saveEmployee,
+    mutationFn: save,
     onSuccess: async () => {
       await Promise.all([
         queryClient.invalidateQueries({ queryKey: ["employees"] }),
@@ -76,6 +79,7 @@ export function EmployeeEditor({
                   name={f.key}
                   type={f.type ?? "text"}
                   required={f.key !== "supervisor"}
+                  readOnly={terminated && f.key === "work_email"}
                   defaultValue={employee?.[f.key] ?? ""}
                   maxLength={f.type ? undefined : 160}
                 />
@@ -94,23 +98,30 @@ export function EmployeeEditor({
               <select
                 name="employment_status"
                 defaultValue={employee?.employment_status ?? "Active"}
+                disabled={terminated}
               >
                 <option>Active</option>
                 <option>Inactive</option>
-                <option>On leave</option>
+                <option value="On leave">On Leave</option>
+                {terminated && <option>Terminated</option>}
               </select>
             </label>
+            {terminated && <input type="hidden" name="employment_status" value="Terminated" />}
             <label className="field">
-              Shift assignment
+              {terminated ? "Last shift assignment" : "Shift assignment"}
               <select
                 name="shift_assignment"
                 defaultValue={employee?.shift_assignment ?? "Day shift"}
+                disabled={terminated}
               >
                 <option>Day shift</option>
                 <option>Evening shift</option>
                 <option>Night shift</option>
               </select>
             </label>
+            {terminated && (
+              <input type="hidden" name="shift_assignment" value={employee.shift_assignment} />
+            )}
           </div>
           {error && (
             <p role="alert" className="text-destructive text-sm mt-4">

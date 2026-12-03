@@ -4,6 +4,7 @@ import { ArrowUpRight, Building2, Users, Clock, CalendarCheck, ShieldCheck } fro
 import { Button } from "@/components/ui/button";
 import { WorkforceShell, PageHeading, DemoNotice } from "./shell";
 import { Metrics } from "./directory";
+import { TerminationReport } from "./termination-report";
 import { summaryOptions } from "./queries";
 export function Overview({
   demo = false,
@@ -121,6 +122,7 @@ export function Overview({
             </div>
           </section>
         </div>
+        {section === "reports" && <TerminationReport demo={demo} />}
         {demo && <DemoNotice />}
       </main>
     </WorkforceShell>

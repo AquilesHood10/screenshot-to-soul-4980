@@ -1,7 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
-import { employeeSchema, filterSchema } from "./model";
+import { employeeSchema, filterSchema, employeeColumns, terminationSchema } from "./model";
 export const listEmployees = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator(filterSchema)
@@ -9,7 +9,7 @@ export const listEmployees = createServerFn({ method: "POST" })
     const allowed = await context.supabase.rpc("can_read_workforce");
     if (allowed.error || !allowed.data)
       throw new Error("Your account is awaiting workforce access. Contact your administrator.");
-    let query = context.supabase.from("employees").select("*", { count: "exact" });
+    let query = context.supabase.from("employees").select(employeeColumns, { count: "exact" });
     for (const word of f.q.trim().split(/\s+/).filter(Boolean)) {
       const safe = word.replace(/[^\p{L}\p{N}\s-]/gu, "");
       if (safe)
@@ -46,6 +46,7 @@ export const getSummary = createServerFn({ method: "POST" })
       active: workforce.data?.active ?? 0,
       inactive: workforce.data?.inactive ?? 0,
       on_leave: workforce.data?.on_leave ?? 0,
+      terminated: workforce.data?.terminated ?? 0,
       attendance_occurrences: events.data?.attendance_occurrences ?? 0,
       overtime_hours: events.data?.overtime_hours ?? 0,
       departments: (depts.data ?? []).map((d) => ({
@@ -65,9 +66,13 @@ export const saveEmployee = createServerFn({ method: "POST" })
           .from("employees")
           .update(data.employee)
           .eq("id", data.id)
-          .select()
+          .select(employeeColumns)
           .single()
-      : await context.supabase.from("employees").insert(data.employee).select().single();
+      : await context.supabase
+          .from("employees")
+          .insert(data.employee)
+          .select(employeeColumns)
+          .single();
     if (result.error)
       throw new Error(
         result.error.code === "23505"
@@ -81,7 +86,7 @@ export const getEmployee = createServerFn({ method: "POST" })
   .inputValidator(z.uuid())
   .handler(async ({ data: id, context }) => {
     const [employee, history] = await Promise.all([
-      context.supabase.from("employees").select("*").eq("id", id).single(),
+      context.supabase.from("employees").select(employeeColumns).eq("id", id).single(),
       context.supabase
         .from("employee_history")
         .select("*")
@@ -91,5 +96,45 @@ export const getEmployee = createServerFn({ method: "POST" })
     ]);
     if (employee.error) throw new Error("Employee not found or access unavailable.");
     if (history.error) throw new Error(history.error.message);
-    return { employee: employee.data, history: history.data };
+    const access = await context.supabase.rpc("can_terminate_workforce");
+    if (access.error) throw new Error("Unable to check termination access.");
+    let termination = null;
+    if (access.data && employee.data.employment_status === "Terminated") {
+      const details = await context.supabase.rpc("get_termination_details", { _employee_id: id });
+      if (details.error) throw new Error("Unable to load termination information.");
+      termination = details.data[0] ?? null;
+    }
+    return { employee: employee.data, history: history.data, termination };
+  });
+
+export const terminateEmployee = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator(terminationSchema)
+  .handler(async ({ data, context }) => {
+    const { error } = await context.supabase.rpc("terminate_employee", {
+      _employee_id: data.employeeId,
+      _termination_date: data.terminationDate,
+      _reason: data.reason,
+      _notes: data.notes,
+    });
+    if (error) throw new Error(error.message);
+    return { success: true };
+  });
+export const getTerminationReport = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }) => {
+    const [months, departments] = await Promise.all([
+      context.supabase
+        .from("termination_month_summary")
+        .select("*")
+        .order("termination_month", { ascending: false })
+        .limit(120),
+      context.supabase
+        .from("termination_department_summary")
+        .select("*")
+        .order("terminations", { ascending: false })
+        .limit(100),
+    ]);
+    if (months.error || departments.error) throw new Error("Unable to load termination reports.");
+    return { months: months.data, departments: departments.data };
   });

@@ -66,6 +66,13 @@ export type Database = {
           last_name: string
           shift_assignment: string
           supervisor: string
+          termination_date: string | null
+          termination_department: string | null
+          termination_notes: string | null
+          termination_processed_by: string | null
+          termination_processed_by_email: string | null
+          termination_reason: string | null
+          termination_recorded_at: string | null
           updated_at: string
           work_email: string
         }
@@ -82,6 +89,13 @@ export type Database = {
           last_name: string
           shift_assignment?: string
           supervisor?: string
+          termination_date?: string | null
+          termination_department?: string | null
+          termination_notes?: string | null
+          termination_processed_by?: string | null
+          termination_processed_by_email?: string | null
+          termination_reason?: string | null
+          termination_recorded_at?: string | null
           updated_at?: string
           work_email: string
         }
@@ -97,6 +111,13 @@ export type Database = {
           last_name?: string
           shift_assignment?: string
           supervisor?: string
+          termination_date?: string | null
+          termination_department?: string | null
+          termination_notes?: string | null
+          termination_processed_by?: string | null
+          termination_processed_by_email?: string | null
+          termination_reason?: string | null
+          termination_recorded_at?: string | null
           updated_at?: string
           work_email?: string
         }
@@ -175,11 +196,28 @@ export type Database = {
         ComputedFields: never
         Relationships: []
       }
+      termination_department_summary: {
+        Row: {
+          department: string | null
+          terminations: number | null
+        }
+        ComputedFields: never
+        Relationships: []
+      }
+      termination_month_summary: {
+        Row: {
+          termination_month: string | null
+          terminations: number | null
+        }
+        ComputedFields: never
+        Relationships: []
+      }
       workforce_summary: {
         Row: {
           active: number | null
           inactive: number | null
           on_leave: number | null
+          terminated: number | null
           total: number | null
         }
         ComputedFields: never
@@ -189,6 +227,21 @@ export type Database = {
     Functions: {
       can_edit_workforce: { Args: Record<PropertyKey, never>; Returns: boolean }
       can_read_workforce: { Args: Record<PropertyKey, never>; Returns: boolean }
+      can_terminate_workforce: {
+        Args: Record<PropertyKey, never>
+        Returns: boolean
+      }
+      get_termination_details: {
+        Args: { _employee_id: string }
+        Returns: {
+          termination_date: string
+          termination_notes: string
+          termination_processed_by: string
+          termination_processed_by_email: string
+          termination_reason: string
+          termination_recorded_at: string
+        }[]
+      }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]
@@ -196,9 +249,18 @@ export type Database = {
         }
         Returns: boolean
       }
+      terminate_employee: {
+        Args: {
+          _employee_id: string
+          _notes?: string
+          _reason?: string
+          _termination_date: string
+        }
+        Returns: undefined
+      }
     }
     Enums: {
-      app_role: "admin" | "manager" | "viewer"
+      app_role: "admin" | "manager" | "viewer" | "hr"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -326,7 +388,7 @@ export type CompositeTypes<
 export const Constants = {
   public: {
     Enums: {
-      app_role: ["admin", "manager", "viewer"],
+      app_role: ["admin", "manager", "viewer", "hr"],
     },
   },
 } as const

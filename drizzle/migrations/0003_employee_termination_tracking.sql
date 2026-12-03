@@ -1,0 +1,52 @@
+ALTER TYPE public.app_role ADD VALUE IF NOT EXISTS 'hr';
+ALTER TABLE public.employees ADD COLUMN termination_date date, ADD COLUMN termination_reason text, ADD COLUMN termination_notes text, ADD COLUMN termination_processed_by uuid, ADD COLUMN termination_processed_by_email text, ADD COLUMN termination_recorded_at timestamptz, ADD COLUMN termination_department text;
+ALTER TABLE public.employees DROP CONSTRAINT employees_employment_status_check;
+ALTER TABLE public.employees ADD CONSTRAINT employees_employment_status_check CHECK(employment_status IN ('Active','Inactive','On leave','Terminated'));
+CREATE INDEX employees_termination_date ON public.employees(termination_date) WHERE termination_date IS NOT NULL;
+CREATE OR REPLACE FUNCTION public.can_read_workforce() RETURNS boolean LANGUAGE sql STABLE SECURITY DEFINER SET search_path=public AS $$ SELECT EXISTS(SELECT 1 FROM public.user_roles WHERE user_id=auth.uid()) AND NOT EXISTS(SELECT 1 FROM public.employees e JOIN auth.users u ON lower(e.work_email)=lower(u.email) WHERE u.id=auth.uid() AND u.email_confirmed_at IS NOT NULL AND e.employment_status='Terminated') $$;
+CREATE OR REPLACE FUNCTION public.can_edit_workforce() RETURNS boolean LANGUAGE sql STABLE SECURITY DEFINER SET search_path=public AS $$ SELECT public.can_read_workforce() AND EXISTS(SELECT 1 FROM public.user_roles WHERE user_id=auth.uid() AND role::text IN ('admin','manager','hr')) $$;
+CREATE FUNCTION public.can_terminate_workforce() RETURNS boolean LANGUAGE sql STABLE SECURITY DEFINER SET search_path=public AS $$ SELECT public.can_read_workforce() AND EXISTS(SELECT 1 FROM public.user_roles WHERE user_id=auth.uid() AND role::text IN ('admin','hr')) $$;
+REVOKE EXECUTE ON FUNCTION public.can_terminate_workforce() FROM PUBLIC,anon; GRANT EXECUTE ON FUNCTION public.can_terminate_workforce() TO authenticated,service_role;
+REVOKE SELECT,INSERT,UPDATE ON public.employees FROM authenticated;
+GRANT SELECT(id,employee_id,first_name,last_name,work_email,department,job_title,supervisor,employment_status,hire_date,shift_assignment,created_at,updated_at,termination_date) ON public.employees TO authenticated;
+GRANT INSERT(employee_id,first_name,last_name,work_email,department,job_title,supervisor,employment_status,hire_date,shift_assignment),UPDATE(employee_id,first_name,last_name,work_email,department,job_title,supervisor,employment_status,hire_date,shift_assignment) ON public.employees TO authenticated;
+CREATE FUNCTION public.validate_employee_termination() RETURNS trigger LANGUAGE plpgsql SET search_path=public AS $$ BEGIN
+ IF TG_OP='UPDATE' AND OLD.employment_status='Terminated' THEN
+  IF NEW.shift_assignment IS DISTINCT FROM OLD.shift_assignment THEN RAISE EXCEPTION 'Terminated employees cannot receive new shift assignments.'; END IF;
+  IF NEW.employment_status IS DISTINCT FROM OLD.employment_status THEN RAISE EXCEPTION 'Terminated employee status cannot be changed through employee editing.'; END IF;
+  IF NEW.work_email IS DISTINCT FROM OLD.work_email THEN RAISE EXCEPTION 'The work email of a terminated employee is preserved for access restrictions.'; END IF;
+  IF ROW(NEW.termination_date,NEW.termination_reason,NEW.termination_notes,NEW.termination_processed_by,NEW.termination_processed_by_email,NEW.termination_recorded_at,NEW.termination_department) IS DISTINCT FROM ROW(OLD.termination_date,OLD.termination_reason,OLD.termination_notes,OLD.termination_processed_by,OLD.termination_processed_by_email,OLD.termination_recorded_at,OLD.termination_department) THEN RAISE EXCEPTION 'Recorded termination information is preserved.'; END IF;
+ END IF;
+ IF NEW.employment_status='Terminated' THEN
+  IF NEW.termination_date IS NULL OR NEW.termination_recorded_at IS NULL OR NEW.termination_processed_by IS NULL THEN RAISE EXCEPTION 'Use the termination confirmation action to record termination.'; END IF;
+  IF NEW.termination_date<NEW.hire_date OR NEW.termination_date>current_date THEN RAISE EXCEPTION 'Termination date must be on or after hire date and not in the future.'; END IF;
+ ELSE
+  IF NEW.termination_date IS NOT NULL OR NEW.termination_reason IS NOT NULL OR NEW.termination_notes IS NOT NULL OR NEW.termination_processed_by IS NOT NULL OR NEW.termination_recorded_at IS NOT NULL THEN RAISE EXCEPTION 'Termination information requires Terminated status.'; END IF;
+ END IF;
+ RETURN NEW; END $$;
+REVOKE EXECUTE ON FUNCTION public.validate_employee_termination() FROM PUBLIC,anon,authenticated;
+CREATE TRIGGER validate_employee_termination BEFORE INSERT OR UPDATE ON public.employees FOR EACH ROW EXECUTE FUNCTION public.validate_employee_termination();
+CREATE OR REPLACE FUNCTION public.employee_audit() RETURNS trigger LANGUAGE plpgsql SECURITY DEFINER SET search_path=public AS $$ BEGIN
+ INSERT INTO public.employee_history(employee_uuid,actor_id,action,old_record,new_record) VALUES(NEW.id,auth.uid(),CASE WHEN TG_OP='INSERT' THEN 'Employee added' WHEN NEW.employment_status='Terminated' AND OLD.employment_status IS DISTINCT FROM NEW.employment_status THEN 'Employee terminated' WHEN OLD.department IS DISTINCT FROM NEW.department THEN 'Department transfer' ELSE 'Employee updated' END,CASE WHEN TG_OP='UPDATE' THEN to_jsonb(OLD)-ARRAY['termination_reason','termination_notes','termination_processed_by','termination_processed_by_email','termination_recorded_at'] ELSE NULL END,to_jsonb(NEW)-ARRAY['termination_reason','termination_notes','termination_processed_by','termination_processed_by_email','termination_recorded_at']); RETURN NEW; END $$;
+CREATE FUNCTION public.terminate_employee(_employee_id uuid,_termination_date date,_reason text DEFAULT NULL,_notes text DEFAULT NULL) RETURNS void LANGUAGE plpgsql SECURITY DEFINER SET search_path=public AS $$ DECLARE e public.employees; processor_email text; BEGIN
+ IF NOT public.can_terminate_workforce() THEN RAISE EXCEPTION 'Only administrators and HR can terminate employees.'; END IF;
+ SELECT * INTO e FROM public.employees WHERE id=_employee_id FOR UPDATE;
+ IF NOT FOUND THEN RAISE EXCEPTION 'Employee not found.'; END IF;
+ IF e.employment_status='Terminated' THEN RAISE EXCEPTION 'This employee has already been terminated.'; END IF;
+ IF _termination_date IS NULL OR _termination_date<e.hire_date OR _termination_date>current_date THEN RAISE EXCEPTION 'Termination date must be on or after hire date and not in the future.'; END IF;
+ IF length(coalesce(_reason,''))>500 OR length(coalesce(_notes,''))>4000 THEN RAISE EXCEPTION 'Termination reason or notes exceed the allowed length.'; END IF;
+ SELECT email INTO processor_email FROM auth.users WHERE id=auth.uid();
+ UPDATE public.employees SET employment_status='Terminated',termination_date=_termination_date,termination_reason=nullif(trim(_reason),''),termination_notes=nullif(trim(_notes),''),termination_processed_by=auth.uid(),termination_processed_by_email=processor_email,termination_recorded_at=now(),termination_department=e.department WHERE id=e.id;
+ DELETE FROM public.user_roles WHERE user_id IN(SELECT id FROM auth.users WHERE lower(email)=lower(e.work_email) AND email_confirmed_at IS NOT NULL);
+ END $$;
+REVOKE EXECUTE ON FUNCTION public.terminate_employee(uuid,date,text,text) FROM PUBLIC,anon; GRANT EXECUTE ON FUNCTION public.terminate_employee(uuid,date,text,text) TO authenticated;
+CREATE FUNCTION public.get_termination_details(_employee_id uuid) RETURNS TABLE(termination_date date,termination_reason text,termination_notes text,termination_processed_by uuid,termination_processed_by_email text,termination_recorded_at timestamptz) LANGUAGE plpgsql STABLE SECURITY DEFINER SET search_path=public AS $$ BEGIN IF NOT public.can_terminate_workforce() THEN RAISE EXCEPTION 'Only administrators and HR may view confidential termination details.'; END IF; RETURN QUERY SELECT e.termination_date,e.termination_reason,e.termination_notes,e.termination_processed_by,e.termination_processed_by_email,e.termination_recorded_at FROM public.employees e WHERE e.id=_employee_id AND e.employment_status='Terminated'; END $$;
+REVOKE EXECUTE ON FUNCTION public.get_termination_details(uuid) FROM PUBLIC,anon; GRANT EXECUTE ON FUNCTION public.get_termination_details(uuid) TO authenticated;
+CREATE OR REPLACE VIEW public.workforce_summary WITH(security_invoker=true) AS SELECT count(*)::int total,count(*) FILTER(WHERE employment_status='Active')::int active,count(*) FILTER(WHERE employment_status='Inactive')::int inactive,count(*) FILTER(WHERE employment_status='On leave')::int on_leave,count(*) FILTER(WHERE employment_status='Terminated')::int terminated FROM public.employees;
+CREATE VIEW public.termination_month_summary WITH(security_invoker=true) AS SELECT date_trunc('month',termination_date)::date termination_month,count(*)::int terminations FROM public.employees WHERE employment_status='Terminated' GROUP BY 1;
+CREATE VIEW public.termination_department_summary WITH(security_invoker=true) AS SELECT h.new_record->>'termination_department' department,count(*)::int terminations FROM public.employee_history h WHERE h.action='Employee terminated' GROUP BY 1;
+GRANT SELECT ON public.termination_month_summary,public.termination_department_summary TO authenticated,service_role;
+CREATE FUNCTION public.prevent_terminated_account_roles() RETURNS trigger LANGUAGE plpgsql SECURITY DEFINER SET search_path=public AS $$ BEGIN IF EXISTS(SELECT 1 FROM public.employees e JOIN auth.users u ON lower(e.work_email)=lower(u.email) WHERE u.id=NEW.user_id AND u.email_confirmed_at IS NOT NULL AND e.employment_status='Terminated') THEN RAISE EXCEPTION 'Terminated employees cannot be assigned application access.'; END IF; RETURN NEW; END $$;
+REVOKE EXECUTE ON FUNCTION public.prevent_terminated_account_roles() FROM PUBLIC,anon,authenticated;
+CREATE TRIGGER prevent_terminated_account_roles BEFORE INSERT OR UPDATE ON public.user_roles FOR EACH ROW EXECUTE FUNCTION public.prevent_terminated_account_roles();
+CREATE OR REPLACE FUNCTION public.assign_initial_administrator() RETURNS trigger LANGUAGE plpgsql SECURITY DEFINER SET search_path=public AS $$ BEGIN IF lower(NEW.email)='aquiles.hood@hitachienergy.com' AND NEW.email_confirmed_at IS NOT NULL AND NOT EXISTS(SELECT 1 FROM public.employees WHERE lower(work_email)=lower(NEW.email) AND employment_status='Terminated') THEN INSERT INTO public.user_roles(user_id,role) VALUES(NEW.id,'admin') ON CONFLICT(user_id,role) DO NOTHING; END IF; RETURN NEW; END $$;

@@ -44,6 +44,7 @@ export const demoEmployees: Employee[] = people.map((p, i) => ({
   shift_assignment: i % 5 === 0 ? "Night shift" : "Day shift",
   created_at: "2026-12-03T08:00:00Z",
   updated_at: "2026-12-03T08:00:00Z",
+  termination_date: null,
 }));
 export function filterDemo(f: Filters) {
   const filtered = demoEmployees.filter(
@@ -59,7 +60,7 @@ export function filterDemo(f: Filters) {
       (f.status === "all" || e.employment_status === f.status),
   );
   const key = f.sort === "name" ? "last_name" : f.sort === "id" ? "employee_id" : f.sort;
-  filtered.sort((a, b) => a[key].localeCompare(b[key]) * (f.ascending ? 1 : -1));
+  filtered.sort((a, b) => (a[key] ?? "").localeCompare(b[key] ?? "") * (f.ascending ? 1 : -1));
   return {
     rows: filtered.slice((f.page - 1) * f.pageSize, f.page * f.pageSize),
     total: filtered.length,
@@ -70,6 +71,7 @@ export const demoSummary = {
   active: 20,
   inactive: 2,
   on_leave: 2,
+  terminated: 0,
   attendance_occurrences: 0,
   overtime_hours: 0,
   departments: Array.from(new Set(demoEmployees.map((e) => e.department))).map((department) => ({

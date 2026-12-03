@@ -34,23 +34,29 @@ import {
 export function Status({ status }: { status: string }) {
   return (
     <span
-      className={`status-pill ${status === "Active" ? "bg-success-soft text-success" : status === "On leave" ? "bg-warning-soft text-warning" : "bg-muted text-muted-foreground"}`}
+      className={`status-pill ${status === "Active" ? "bg-success-soft text-success" : status === "On leave" ? "bg-warning-soft text-warning" : status === "Terminated" ? "bg-destructive/10 text-destructive" : "bg-muted text-muted-foreground"}`}
     >
-      {status}
+      {status === "On leave" ? "On Leave" : status}
     </span>
   );
 }
 export function Metrics({
   summary,
 }: {
-  summary: { total: number; active: number; inactive: number; on_leave: number };
+  summary: {
+    total: number;
+    active: number;
+    inactive: number;
+    on_leave: number;
+    terminated: number;
+  };
 }) {
   const cards = [
     {
-      label: "Total employees",
+      label: "Historical employees",
       value: summary.total,
       icon: Users,
-      note: "Across all departments",
+      note: "All employee records retained",
       color: "text-foreground",
     },
     {
@@ -68,8 +74,8 @@ export function Metrics({
       color: "text-warning",
     },
     {
-      label: "Inactive employees",
-      value: summary.inactive,
+      label: "Terminated employees",
+      value: summary.terminated,
       icon: UserMinus,
       note: "Historical records retained",
       color: "text-muted-foreground",
@@ -170,8 +176,9 @@ export function Directory({ demo = false }: { demo?: boolean }) {
             >
               <option value="all">All statuses</option>
               <option>Active</option>
-              <option>On leave</option>
+              <option value="On leave">On Leave</option>
               <option>Inactive</option>
+              <option>Terminated</option>
             </select>
             <div className="flex gap-1 items-center ml-auto">
               <select
@@ -270,6 +277,7 @@ function EmployeeTable({
               <th>JOB TITLE</th>
               <th>STATUS</th>
               <th>SHIFT</th>
+              <th>TERMINATION DATE</th>
               <th aria-label="Actions" />
             </tr>
           </thead>
@@ -301,7 +309,12 @@ function EmployeeTable({
                 <td>
                   <Status status={e.employment_status} />
                 </td>
-                <td className="text-muted-foreground text-xs">{e.shift_assignment}</td>
+                <td className="text-muted-foreground text-xs">
+                  {e.employment_status === "Terminated" ? "—" : e.shift_assignment}
+                </td>
+                <td className="text-muted-foreground text-xs">
+                  {e.termination_date ? formatDate(e.termination_date) : "—"}
+                </td>
                 <td>
                   {onEdit ? (
                     <Button
