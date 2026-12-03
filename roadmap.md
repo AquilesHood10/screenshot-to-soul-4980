@@ -14,3 +14,10 @@
 - [x] Add termination confirmation, profile details, directory filter/date, and assignment protection.
 - [x] Update historical totals and termination reports without changing existing employees.
 - [x] Verify termination, permissions, preserved history, and tests.
+
+## User administration
+
+- [ ] Add access_requests, role_audit_log, admin checks, and atomic role/request RPCs.
+- [ ] Add authenticated server functions for user listing, role management, and access requests.
+- [ ] Add Users admin screen and Request Access flow on awaiting-access screen.
+- [ ] Verify database permissions, security rules, UI workflows, and tests.

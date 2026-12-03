@@ -14,6 +14,49 @@ export type Database = {
   }
   public: {
     Tables: {
+      access_requests: {
+        Row: {
+          assigned_role: Database["public"]["Enums"]["app_role"] | null
+          created_at: string
+          email: string
+          id: string
+          note: string | null
+          reviewed_at: string | null
+          reviewed_by: string | null
+          reviewed_by_email: string | null
+          status: string
+          updated_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          assigned_role?: Database["public"]["Enums"]["app_role"] | null
+          created_at?: string
+          email: string
+          id?: string
+          note?: string | null
+          reviewed_at?: string | null
+          reviewed_by?: string | null
+          reviewed_by_email?: string | null
+          status?: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          assigned_role?: Database["public"]["Enums"]["app_role"] | null
+          created_at?: string
+          email?: string
+          id?: string
+          note?: string | null
+          reviewed_at?: string | null
+          reviewed_by?: string | null
+          reviewed_by_email?: string | null
+          status?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       employee_history: {
         Row: {
           action: string
@@ -123,6 +166,46 @@ export type Database = {
         }
         Relationships: []
       }
+      role_audit_log: {
+        Row: {
+          action: string
+          actor_email: string
+          actor_id: string
+          created_at: string
+          details: string | null
+          id: string
+          new_role: Database["public"]["Enums"]["app_role"] | null
+          previous_role: Database["public"]["Enums"]["app_role"] | null
+          target_email: string
+          target_user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          action: string
+          actor_email: string
+          actor_id: string
+          created_at?: string
+          details?: string | null
+          id?: string
+          new_role?: Database["public"]["Enums"]["app_role"] | null
+          previous_role?: Database["public"]["Enums"]["app_role"] | null
+          target_email: string
+          target_user_id: string
+        }
+        Update: {
+          action?: string
+          actor_email?: string
+          actor_id?: string
+          created_at?: string
+          details?: string | null
+          id?: string
+          new_role?: Database["public"]["Enums"]["app_role"] | null
+          previous_role?: Database["public"]["Enums"]["app_role"] | null
+          target_email?: string
+          target_user_id?: string
+        }
+        Relationships: []
+      }
       user_roles: {
         Row: {
           id: string
@@ -225,6 +308,33 @@ export type Database = {
       }
     }
     Functions: {
+      active_admin_count: {
+        Args: { _exclude_user_id?: string }
+        Returns: number
+      }
+      admin_assign_user_role: {
+        Args: {
+          _role: Database["public"]["Enums"]["app_role"]
+          _target_user_id: string
+        }
+        Returns: undefined
+      }
+      admin_review_access_request: {
+        Args: {
+          _decision: string
+          _request_id: string
+          _role?: Database["public"]["Enums"]["app_role"]
+        }
+        Returns: undefined
+      }
+      admin_revoke_user_role: {
+        Args: { _target_user_id: string }
+        Returns: undefined
+      }
+      can_admin_workforce: {
+        Args: Record<PropertyKey, never>
+        Returns: boolean
+      }
       can_edit_workforce: { Args: Record<PropertyKey, never>; Returns: boolean }
       can_read_workforce: { Args: Record<PropertyKey, never>; Returns: boolean }
       can_terminate_workforce: {
@@ -249,6 +359,7 @@ export type Database = {
         }
         Returns: boolean
       }
+      submit_access_request: { Args: { _note?: string }; Returns: string }
       terminate_employee: {
         Args: {
           _employee_id: string

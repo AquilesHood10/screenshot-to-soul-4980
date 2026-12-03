@@ -23,6 +23,7 @@ import { WorkforceShell, PageHeading, DemoNotice } from "./shell";
 import { EmployeeEditor } from "./editor";
 import { employeesOptions, summaryOptions } from "./queries";
 import {
+  canAdmin,
   canEdit,
   defaultFilters,
   departments,
@@ -110,7 +111,7 @@ export function Directory({ demo = false }: { demo?: boolean }) {
     setFilters((f) => ({ ...f, ...part, page: 1 }));
   }
   return (
-    <WorkforceShell demo={demo} email={summary.email}>
+    <WorkforceShell demo={demo} email={summary.email} isAdmin={canAdmin(summary.roles)}>
       <main className="page-content">
         <PageHeading
           eyebrow="YOUR PEOPLE, CONNECTED"

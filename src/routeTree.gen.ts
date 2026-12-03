@@ -21,6 +21,7 @@ import { Route as AuthenticatedWorkspaceIndexRouteImport } from './routes/_authe
 import { Route as AuthenticatedWorkspaceDepartmentsRouteImport } from './routes/_authenticated/workspace/departments'
 import { Route as AuthenticatedWorkspaceOverviewRouteImport } from './routes/_authenticated/workspace/overview'
 import { Route as AuthenticatedWorkspaceReportsRouteImport } from './routes/_authenticated/workspace/reports'
+import { Route as AuthenticatedWorkspaceUsersRouteImport } from './routes/_authenticated/workspace/users'
 import { Route as AuthenticatedWorkspaceEmployeesEmployeeIdRouteImport } from './routes/_authenticated/workspace/employees/$employeeId'
 
 const IndexRoute = IndexRouteImport.update({
@@ -86,6 +87,12 @@ const AuthenticatedWorkspaceReportsRoute =
     path: '/workspace/reports',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
+const AuthenticatedWorkspaceUsersRoute =
+  AuthenticatedWorkspaceUsersRouteImport.update({
+    id: '/workspace/users',
+    path: '/workspace/users',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 const AuthenticatedWorkspaceEmployeesEmployeeIdRoute =
   AuthenticatedWorkspaceEmployeesEmployeeIdRouteImport.update({
     id: '/workspace/employees/$employeeId',
@@ -104,6 +111,7 @@ export interface FileRoutesByFullPath {
   '/workspace/departments': typeof AuthenticatedWorkspaceDepartmentsRoute
   '/workspace/overview': typeof AuthenticatedWorkspaceOverviewRoute
   '/workspace/reports': typeof AuthenticatedWorkspaceReportsRoute
+  '/workspace/users': typeof AuthenticatedWorkspaceUsersRoute
   '/workspace/': typeof AuthenticatedWorkspaceIndexRoute
   '/workspace/employees/$employeeId': typeof AuthenticatedWorkspaceEmployeesEmployeeIdRoute
 }
@@ -118,6 +126,7 @@ export interface FileRoutesByTo {
   '/workspace/departments': typeof AuthenticatedWorkspaceDepartmentsRoute
   '/workspace/overview': typeof AuthenticatedWorkspaceOverviewRoute
   '/workspace/reports': typeof AuthenticatedWorkspaceReportsRoute
+  '/workspace/users': typeof AuthenticatedWorkspaceUsersRoute
   '/workspace': typeof AuthenticatedWorkspaceIndexRoute
   '/workspace/employees/$employeeId': typeof AuthenticatedWorkspaceEmployeesEmployeeIdRoute
 }
@@ -134,6 +143,7 @@ export interface FileRoutesById {
   '/_authenticated/workspace/departments': typeof AuthenticatedWorkspaceDepartmentsRoute
   '/_authenticated/workspace/overview': typeof AuthenticatedWorkspaceOverviewRoute
   '/_authenticated/workspace/reports': typeof AuthenticatedWorkspaceReportsRoute
+  '/_authenticated/workspace/users': typeof AuthenticatedWorkspaceUsersRoute
   '/_authenticated/workspace/': typeof AuthenticatedWorkspaceIndexRoute
   '/_authenticated/workspace/employees/$employeeId': typeof AuthenticatedWorkspaceEmployeesEmployeeIdRoute
 }
@@ -150,6 +160,7 @@ export interface FileRouteTypes {
     | '/workspace/departments'
     | '/workspace/overview'
     | '/workspace/reports'
+    | '/workspace/users'
     | '/workspace/'
     | '/workspace/employees/$employeeId'
   fileRoutesByTo: FileRoutesByTo
@@ -164,6 +175,7 @@ export interface FileRouteTypes {
     | '/workspace/departments'
     | '/workspace/overview'
     | '/workspace/reports'
+    | '/workspace/users'
     | '/workspace'
     | '/workspace/employees/$employeeId'
   id:
@@ -179,6 +191,7 @@ export interface FileRouteTypes {
     | '/_authenticated/workspace/departments'
     | '/_authenticated/workspace/overview'
     | '/_authenticated/workspace/reports'
+    | '/_authenticated/workspace/users'
     | '/_authenticated/workspace/'
     | '/_authenticated/workspace/employees/$employeeId'
   fileRoutesById: FileRoutesById
@@ -280,6 +293,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedWorkspaceReportsRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/workspace/users': {
+      id: '/_authenticated/workspace/users'
+      path: '/workspace/users'
+      fullPath: '/workspace/users'
+      preLoaderRoute: typeof AuthenticatedWorkspaceUsersRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/workspace/employees/$employeeId': {
       id: '/_authenticated/workspace/employees/$employeeId'
       path: '/workspace/employees/$employeeId'
@@ -294,6 +314,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedWorkspaceDepartmentsRoute: typeof AuthenticatedWorkspaceDepartmentsRoute
   AuthenticatedWorkspaceOverviewRoute: typeof AuthenticatedWorkspaceOverviewRoute
   AuthenticatedWorkspaceReportsRoute: typeof AuthenticatedWorkspaceReportsRoute
+  AuthenticatedWorkspaceUsersRoute: typeof AuthenticatedWorkspaceUsersRoute
   AuthenticatedWorkspaceIndexRoute: typeof AuthenticatedWorkspaceIndexRoute
   AuthenticatedWorkspaceEmployeesEmployeeIdRoute: typeof AuthenticatedWorkspaceEmployeesEmployeeIdRoute
 }
@@ -303,6 +324,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
     AuthenticatedWorkspaceDepartmentsRoute,
   AuthenticatedWorkspaceOverviewRoute: AuthenticatedWorkspaceOverviewRoute,
   AuthenticatedWorkspaceReportsRoute: AuthenticatedWorkspaceReportsRoute,
+  AuthenticatedWorkspaceUsersRoute: AuthenticatedWorkspaceUsersRoute,
   AuthenticatedWorkspaceIndexRoute: AuthenticatedWorkspaceIndexRoute,
   AuthenticatedWorkspaceEmployeesEmployeeIdRoute:
     AuthenticatedWorkspaceEmployeesEmployeeIdRoute,

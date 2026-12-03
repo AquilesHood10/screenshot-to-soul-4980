@@ -16,7 +16,7 @@ import { Button } from "@/components/ui/button";
 import { WorkforceShell, DemoNotice } from "./shell";
 import { profileOptions, summaryOptions } from "./queries";
 import { EmployeeEditor } from "./editor";
-import { canEdit, canTerminate, initials, formatDate } from "./model";
+import { canAdmin, canEdit, canTerminate, initials, formatDate } from "./model";
 import { TerminationForm } from "./termination-form";
 import { Status } from "./directory";
 export function EmployeeProfile({ demo = false, id }: { demo?: boolean; id: string }) {
@@ -39,7 +39,7 @@ export function EmployeeProfile({ demo = false, id }: { demo?: boolean; id: stri
     },
   ];
   return (
-    <WorkforceShell demo={demo} email={summary.email}>
+    <WorkforceShell demo={demo} email={summary.email} isAdmin={canAdmin(summary.roles)}>
       <main className="page-content">
         <Link
           to={demo ? "/" : "/workspace"}

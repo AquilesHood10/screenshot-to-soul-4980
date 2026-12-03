@@ -36,6 +36,13 @@
       "when": 1796316905958,
       "tag": "0004_protect_termination_audit_identity",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1796319444538,
+      "tag": "0005_user_administration_module",
+      "breakpoints": true
     }
   ]
 }

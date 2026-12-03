@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { WorkforceShell, PageHeading, DemoNotice } from "./shell";
 import { Metrics } from "./directory";
 import { TerminationReport } from "./termination-report";
+import { canAdmin } from "./model";
 import { summaryOptions } from "./queries";
 export function Overview({
   demo = false,
@@ -20,7 +21,7 @@ export function Overview({
     reports: "Workforce reports",
   };
   return (
-    <WorkforceShell demo={demo} section={section} email={s.email}>
+    <WorkforceShell demo={demo} section={section} email={s.email} isAdmin={canAdmin(s.roles)}>
       <main className="page-content">
         <PageHeading
           eyebrow="WORKFORCE INTELLIGENCE"

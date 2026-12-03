@@ -6,6 +6,7 @@ import {
   getEmployee,
   getTerminationReport,
 } from "./workforce.functions";
+import { listAdminUsers, getMyAccessRequest } from "./users.functions";
 import type { Filters } from "./model";
 export const employeesOptions = (demo: boolean, filters: Filters) =>
   queryOptions({
@@ -36,4 +37,17 @@ export const terminationReportOptions = (demo: boolean) =>
     queryFn: () =>
       demo ? Promise.resolve({ months: [], departments: [] }) : getTerminationReport(),
     staleTime: 30_000,
+  });
+
+export const adminUsersOptions = () =>
+  queryOptions({
+    queryKey: ["admin-users"],
+    queryFn: () => listAdminUsers(),
+    staleTime: 15_000,
+  });
+
+export const myAccessRequestOptions = () =>
+  queryOptions({
+    queryKey: ["my-access-request"],
+    queryFn: () => getMyAccessRequest(),
   });

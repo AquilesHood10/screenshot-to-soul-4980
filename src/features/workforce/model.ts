@@ -59,6 +59,15 @@ export type Filters = z.infer<typeof filterSchema>;
 export const defaultFilters: Filters = filterSchema.parse({});
 export const canEdit = (roles: string[]) =>
   roles.includes("admin") || roles.includes("manager") || roles.includes("hr");
+export const canAdmin = (roles: string[]) => roles.includes("admin");
+export const appRoles = ["admin", "hr", "manager", "viewer"] as const;
+export type AppRole = (typeof appRoles)[number];
+export const roleLabels: Record<AppRole, string> = {
+  admin: "Admin",
+  hr: "HR",
+  manager: "Manager",
+  viewer: "Viewer",
+};
 export function initials(e: Employee) {
   return `${e.first_name.slice(0, 1)}${e.last_name.slice(0, 1)}`;
 }

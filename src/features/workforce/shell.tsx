@@ -10,6 +10,7 @@ import {
   LogOut,
   ArrowUpRight,
   Layers3,
+  UserCog,
 } from "lucide-react";
 import type { ReactNode } from "react";
 import { Button } from "@/components/ui/button";
@@ -19,11 +20,13 @@ export function WorkforceShell({
   demo,
   section = "employees",
   email = "",
+  isAdmin = false,
 }: {
   children: ReactNode;
   demo: boolean;
   section?: string;
   email?: string;
+  isAdmin?: boolean;
 }) {
   const items = [
     {
@@ -45,7 +48,10 @@ export function WorkforceShell({
       icon: ChartNoAxesCombined,
       path: demo ? "/reports" : "/workspace/reports",
     },
-  ] as const;
+    ...(!demo && isAdmin
+      ? [{ key: "users", label: "Users", icon: UserCog, path: "/workspace/users" as const }]
+      : []),
+  ];
   return (
     <div className="app-shell">
       <aside className="sidebar">
