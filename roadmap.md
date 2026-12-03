@@ -17,7 +17,7 @@
 
 ## User administration
 
-- [ ] Add access_requests, role_audit_log, admin checks, and atomic role/request RPCs.
-- [ ] Add authenticated server functions for user listing, role management, and access requests.
-- [ ] Add Users admin screen and Request Access flow on awaiting-access screen.
-- [ ] Verify database permissions, security rules, UI workflows, and tests.
+- [x] Add access_requests, role_audit_log, admin checks, and atomic role/request RPCs.
+- [x] Add authenticated server functions for user listing, role management, and access requests.
+- [x] Add Users admin screen and Request Access flow on awaiting-access screen.
+- [x] Verify database permissions, security rules, UI workflows, and tests.
