@@ -10,33 +10,188 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
+import { Route as AuthRouteImport } from './routes/auth'
+import { Route as DepartmentsRouteImport } from './routes/departments'
+import { Route as OverviewRouteImport } from './routes/overview'
+import { Route as ReportsRouteImport } from './routes/reports'
+import { Route as ResetPasswordRouteImport } from './routes/reset-password'
+import { Route as EmployeesEmployeeIdRouteImport } from './routes/employees/$employeeId'
+import { Route as AuthenticatedWorkspaceIndexRouteImport } from './routes/_authenticated/workspace/index'
+import { Route as AuthenticatedWorkspaceDepartmentsRouteImport } from './routes/_authenticated/workspace/departments'
+import { Route as AuthenticatedWorkspaceOverviewRouteImport } from './routes/_authenticated/workspace/overview'
+import { Route as AuthenticatedWorkspaceReportsRouteImport } from './routes/_authenticated/workspace/reports'
+import { Route as AuthenticatedWorkspaceEmployeesEmployeeIdRouteImport } from './routes/_authenticated/workspace/employees/$employeeId'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AuthenticatedRouteRoute = AuthenticatedRouteRouteImport.update({
+  id: '/_authenticated',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AuthRoute = AuthRouteImport.update({
+  id: '/auth',
+  path: '/auth',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DepartmentsRoute = DepartmentsRouteImport.update({
+  id: '/departments',
+  path: '/departments',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const OverviewRoute = OverviewRouteImport.update({
+  id: '/overview',
+  path: '/overview',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ReportsRoute = ReportsRouteImport.update({
+  id: '/reports',
+  path: '/reports',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ResetPasswordRoute = ResetPasswordRouteImport.update({
+  id: '/reset-password',
+  path: '/reset-password',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const EmployeesEmployeeIdRoute = EmployeesEmployeeIdRouteImport.update({
+  id: '/employees/$employeeId',
+  path: '/employees/$employeeId',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AuthenticatedWorkspaceIndexRoute =
+  AuthenticatedWorkspaceIndexRouteImport.update({
+    id: '/workspace/',
+    path: '/workspace/',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedWorkspaceDepartmentsRoute =
+  AuthenticatedWorkspaceDepartmentsRouteImport.update({
+    id: '/workspace/departments',
+    path: '/workspace/departments',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedWorkspaceOverviewRoute =
+  AuthenticatedWorkspaceOverviewRouteImport.update({
+    id: '/workspace/overview',
+    path: '/workspace/overview',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedWorkspaceReportsRoute =
+  AuthenticatedWorkspaceReportsRouteImport.update({
+    id: '/workspace/reports',
+    path: '/workspace/reports',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedWorkspaceEmployeesEmployeeIdRoute =
+  AuthenticatedWorkspaceEmployeesEmployeeIdRouteImport.update({
+    id: '/workspace/employees/$employeeId',
+    path: '/workspace/employees/$employeeId',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/auth': typeof AuthRoute
+  '/departments': typeof DepartmentsRoute
+  '/overview': typeof OverviewRoute
+  '/reports': typeof ReportsRoute
+  '/reset-password': typeof ResetPasswordRoute
+  '/employees/$employeeId': typeof EmployeesEmployeeIdRoute
+  '/workspace/departments': typeof AuthenticatedWorkspaceDepartmentsRoute
+  '/workspace/overview': typeof AuthenticatedWorkspaceOverviewRoute
+  '/workspace/reports': typeof AuthenticatedWorkspaceReportsRoute
+  '/workspace/': typeof AuthenticatedWorkspaceIndexRoute
+  '/workspace/employees/$employeeId': typeof AuthenticatedWorkspaceEmployeesEmployeeIdRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/auth': typeof AuthRoute
+  '/departments': typeof DepartmentsRoute
+  '/overview': typeof OverviewRoute
+  '/reports': typeof ReportsRoute
+  '/reset-password': typeof ResetPasswordRoute
+  '/employees/$employeeId': typeof EmployeesEmployeeIdRoute
+  '/workspace/departments': typeof AuthenticatedWorkspaceDepartmentsRoute
+  '/workspace/overview': typeof AuthenticatedWorkspaceOverviewRoute
+  '/workspace/reports': typeof AuthenticatedWorkspaceReportsRoute
+  '/workspace': typeof AuthenticatedWorkspaceIndexRoute
+  '/workspace/employees/$employeeId': typeof AuthenticatedWorkspaceEmployeesEmployeeIdRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/_authenticated': typeof AuthenticatedRouteRouteWithChildren
+  '/auth': typeof AuthRoute
+  '/departments': typeof DepartmentsRoute
+  '/overview': typeof OverviewRoute
+  '/reports': typeof ReportsRoute
+  '/reset-password': typeof ResetPasswordRoute
+  '/employees/$employeeId': typeof EmployeesEmployeeIdRoute
+  '/_authenticated/workspace/departments': typeof AuthenticatedWorkspaceDepartmentsRoute
+  '/_authenticated/workspace/overview': typeof AuthenticatedWorkspaceOverviewRoute
+  '/_authenticated/workspace/reports': typeof AuthenticatedWorkspaceReportsRoute
+  '/_authenticated/workspace/': typeof AuthenticatedWorkspaceIndexRoute
+  '/_authenticated/workspace/employees/$employeeId': typeof AuthenticatedWorkspaceEmployeesEmployeeIdRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/'
+  fullPaths:
+    | '/'
+    | '/auth'
+    | '/departments'
+    | '/overview'
+    | '/reports'
+    | '/reset-password'
+    | '/employees/$employeeId'
+    | '/workspace/departments'
+    | '/workspace/overview'
+    | '/workspace/reports'
+    | '/workspace/'
+    | '/workspace/employees/$employeeId'
   fileRoutesByTo: FileRoutesByTo
-  to: '/'
-  id: '__root__' | '/'
+  to:
+    | '/'
+    | '/auth'
+    | '/departments'
+    | '/overview'
+    | '/reports'
+    | '/reset-password'
+    | '/employees/$employeeId'
+    | '/workspace/departments'
+    | '/workspace/overview'
+    | '/workspace/reports'
+    | '/workspace'
+    | '/workspace/employees/$employeeId'
+  id:
+    | '__root__'
+    | '/'
+    | '/_authenticated'
+    | '/auth'
+    | '/departments'
+    | '/overview'
+    | '/reports'
+    | '/reset-password'
+    | '/employees/$employeeId'
+    | '/_authenticated/workspace/departments'
+    | '/_authenticated/workspace/overview'
+    | '/_authenticated/workspace/reports'
+    | '/_authenticated/workspace/'
+    | '/_authenticated/workspace/employees/$employeeId'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  AuthenticatedRouteRoute: typeof AuthenticatedRouteRouteWithChildren
+  AuthRoute: typeof AuthRoute
+  DepartmentsRoute: typeof DepartmentsRoute
+  OverviewRoute: typeof OverviewRoute
+  ReportsRoute: typeof ReportsRoute
+  ResetPasswordRoute: typeof ResetPasswordRoute
+  EmployeesEmployeeIdRoute: typeof EmployeesEmployeeIdRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -48,11 +203,123 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/_authenticated': {
+      id: '/_authenticated'
+      path: ''
+      fullPath: '/'
+      preLoaderRoute: typeof AuthenticatedRouteRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/auth': {
+      id: '/auth'
+      path: '/auth'
+      fullPath: '/auth'
+      preLoaderRoute: typeof AuthRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/departments': {
+      id: '/departments'
+      path: '/departments'
+      fullPath: '/departments'
+      preLoaderRoute: typeof DepartmentsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/overview': {
+      id: '/overview'
+      path: '/overview'
+      fullPath: '/overview'
+      preLoaderRoute: typeof OverviewRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/reports': {
+      id: '/reports'
+      path: '/reports'
+      fullPath: '/reports'
+      preLoaderRoute: typeof ReportsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/reset-password': {
+      id: '/reset-password'
+      path: '/reset-password'
+      fullPath: '/reset-password'
+      preLoaderRoute: typeof ResetPasswordRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/employees/$employeeId': {
+      id: '/employees/$employeeId'
+      path: '/employees/$employeeId'
+      fullPath: '/employees/$employeeId'
+      preLoaderRoute: typeof EmployeesEmployeeIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/_authenticated/workspace/': {
+      id: '/_authenticated/workspace/'
+      path: '/workspace'
+      fullPath: '/workspace/'
+      preLoaderRoute: typeof AuthenticatedWorkspaceIndexRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/workspace/departments': {
+      id: '/_authenticated/workspace/departments'
+      path: '/workspace/departments'
+      fullPath: '/workspace/departments'
+      preLoaderRoute: typeof AuthenticatedWorkspaceDepartmentsRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/workspace/overview': {
+      id: '/_authenticated/workspace/overview'
+      path: '/workspace/overview'
+      fullPath: '/workspace/overview'
+      preLoaderRoute: typeof AuthenticatedWorkspaceOverviewRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/workspace/reports': {
+      id: '/_authenticated/workspace/reports'
+      path: '/workspace/reports'
+      fullPath: '/workspace/reports'
+      preLoaderRoute: typeof AuthenticatedWorkspaceReportsRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/workspace/employees/$employeeId': {
+      id: '/_authenticated/workspace/employees/$employeeId'
+      path: '/workspace/employees/$employeeId'
+      fullPath: '/workspace/employees/$employeeId'
+      preLoaderRoute: typeof AuthenticatedWorkspaceEmployeesEmployeeIdRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
   }
 }
 
+interface AuthenticatedRouteRouteChildren {
+  AuthenticatedWorkspaceDepartmentsRoute: typeof AuthenticatedWorkspaceDepartmentsRoute
+  AuthenticatedWorkspaceOverviewRoute: typeof AuthenticatedWorkspaceOverviewRoute
+  AuthenticatedWorkspaceReportsRoute: typeof AuthenticatedWorkspaceReportsRoute
+  AuthenticatedWorkspaceIndexRoute: typeof AuthenticatedWorkspaceIndexRoute
+  AuthenticatedWorkspaceEmployeesEmployeeIdRoute: typeof AuthenticatedWorkspaceEmployeesEmployeeIdRoute
+}
+
+const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
+  AuthenticatedWorkspaceDepartmentsRoute:
+    AuthenticatedWorkspaceDepartmentsRoute,
+  AuthenticatedWorkspaceOverviewRoute: AuthenticatedWorkspaceOverviewRoute,
+  AuthenticatedWorkspaceReportsRoute: AuthenticatedWorkspaceReportsRoute,
+  AuthenticatedWorkspaceIndexRoute: AuthenticatedWorkspaceIndexRoute,
+  AuthenticatedWorkspaceEmployeesEmployeeIdRoute:
+    AuthenticatedWorkspaceEmployeesEmployeeIdRoute,
+}
+
+const AuthenticatedRouteRouteWithChildren =
+  AuthenticatedRouteRoute._addFileChildren(AuthenticatedRouteRouteChildren)
+
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  AuthenticatedRouteRoute: AuthenticatedRouteRouteWithChildren,
+  AuthRoute: AuthRoute,
+  DepartmentsRoute: DepartmentsRoute,
+  OverviewRoute: OverviewRoute,
+  ReportsRoute: ReportsRoute,
+  ResetPasswordRoute: ResetPasswordRoute,
+  EmployeesEmployeeIdRoute: EmployeesEmployeeIdRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

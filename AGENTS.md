@@ -28,3 +28,8 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Workforce application
+- Keep the public sample workspace strictly fictional and read-only; all persistent employee operations live under the authenticated workspace and are protected by database roles. This prevents employee data exposure.
+- Query paginated employee records and security-invoker summary views through authenticated server functions; use Query loaders and cache invalidation for saved edits. This keeps large workforces efficient and summaries consistent.
+- Preserve employee changes through an immutable audit trigger rather than deletion or parallel employee tables. This retains transfer history without duplicated sources of truth.
