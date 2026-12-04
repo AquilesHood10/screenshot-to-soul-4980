@@ -86,6 +86,10 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
       { title: "WorkForce HQ" },
+      {
+        name: "robots",
+        content: "noindex, nofollow, noimageindex, noarchive, nosnippet",
+      },
       { name: "description", content: "Hitachi Energy internal workforce management" },
       { name: "author", content: "Hitachi Energy" },
       { property: "og:title", content: "WorkForce HQ" },
