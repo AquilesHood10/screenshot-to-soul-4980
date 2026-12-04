@@ -124,6 +124,7 @@ export const terminateEmployee = createServerFn({ method: "POST" })
         termination_date: data.terminationDate,
         termination_reason: data.reason.trim() || null,
         termination_notes: data.notes.trim() || null,
+        termination_processed_by: "00000000-0000-0000-0000-000000000000",
         termination_processed_by_email: "Open workspace",
         termination_recorded_at: new Date().toISOString(),
         termination_department: existing.department,
