@@ -43,6 +43,13 @@
       "when": 1796319444538,
       "tag": "0005_user_administration_module",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1796409454432,
+      "tag": "0006_restrict_has_role_to_self",
+      "breakpoints": true
     }
   ]
 }
