@@ -1,18 +1,8 @@
-import { createFileRoute } from "@tanstack/react-router";
-import { Overview } from "@/features/workforce/overview";
-import { employeesOptions, summaryOptions } from "@/features/workforce/queries";
-import { defaultFilters } from "@/features/workforce/model";
-import { pageHead } from "@/features/workforce/metadata";
-import { AccessError } from "@/features/workforce/access-error";
+import { createFileRoute, redirect } from "@tanstack/react-router";
+
+// The overview dashboard now lives at "/workspace"; keep the older address working.
 export const Route = createFileRoute("/_authenticated/workspace/overview")({
-  head: () =>
-    pageHead(
-      "Workforce overview",
-      "Hitachi Energy workforce management — workforce overview and employee insights.",
-    ),
-  loader: async ({ context }) => {
-    await context.queryClient.ensureQueryData(summaryOptions(false));
+  beforeLoad: () => {
+    throw redirect({ to: "/workspace", replace: true });
   },
-  errorComponent: AccessError,
-  component: () => <Overview demo={false} section="overview" />,
 });

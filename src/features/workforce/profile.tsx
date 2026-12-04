@@ -42,7 +42,7 @@ export function EmployeeProfile({ demo = false, id }: { demo?: boolean; id: stri
     <WorkforceShell demo={demo} email={summary.email} isAdmin={canAdmin(summary.roles)}>
       <main className="page-content">
         <Link
-          to={demo ? "/" : "/workspace"}
+          to={demo ? "/employees" : "/workspace/employees"}
           className="text-xs text-muted-foreground flex gap-2 items-center mb-8"
         >
           <ArrowLeft size={14} />

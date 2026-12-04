@@ -30,9 +30,14 @@ export function WorkforceShell({
       key: "overview",
       label: "Overview",
       icon: LayoutDashboard,
-      path: demo ? "/overview" : "/workspace/overview",
+      path: demo ? "/" : "/workspace",
     },
-    { key: "employees", label: "Employees", icon: Users, path: demo ? "/" : "/workspace" },
+    {
+      key: "employees",
+      label: "Employees",
+      icon: Users,
+      path: demo ? "/employees" : "/workspace/employees",
+    },
     {
       key: "departments",
       label: "Departments",

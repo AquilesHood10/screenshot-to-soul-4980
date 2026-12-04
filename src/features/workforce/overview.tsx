@@ -35,7 +35,7 @@ export function Overview({
           }
           action={
             <Button asChild variant="outline">
-              <Link to={demo ? "/" : "/workspace"}>
+              <Link to={demo ? "/employees" : "/workspace/employees"}>
                 Employee directory
                 <ArrowUpRight />
               </Link>
