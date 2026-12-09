@@ -27,3 +27,9 @@ npm run dev
 - TypeScript
 - React
 - Tailwind CSS
+
+## Running outside Lovable
+
+See [LOCAL_DEVELOPMENT.md](LOCAL_DEVELOPMENT.md) for an isolated local setup and
+[PORTABILITY.md](PORTABILITY.md) for self-hosting notes. Use [.env.example](.env.example) as the
+template for local settings; never commit real secrets.

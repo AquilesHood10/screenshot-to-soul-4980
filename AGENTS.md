@@ -41,3 +41,5 @@ use the editor.
 
 - Keep confidential termination fields on the existing employees table with restricted column grants and administrator/HR-only RPC access; return explicit safe projections and sanitized audit snapshots. This prevents notes and processor identities leaking through ordinary workforce queries.
 - Process terminations atomically in the database, validating dates, retaining historical rows, blocking status/shift changes, and revoking roles for matching verified accounts. This preserves records and enforces access even for existing sessions.
+
+- Portability docs (LOCAL_DEVELOPMENT.md, PORTABILITY.md, .env.example) hold placeholders only and must target a local stack by default; why: keeps production isolated from local runs.
